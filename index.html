@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapido Ride Tracking Screen Redesign - Interactive Prototype</title>
+    <!-- Google Fonts: Outfit for premium modern headings, Inter for clean UI elements -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet.js CSS for Map styling -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <!-- Lucide Icons for clean, modern vector icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Custom CSS styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Main Presentation Layout Container -->
+    <header class="presentation-header">
+        <div class="logo-container">
+            <span class="logo-accent">Rapido</span>
+            <span class="logo-title">Redesign Studio</span>
+        </div>
+        <h1>Ride-Tracking Interface Redesign</h1>
+        <p class="subtitle">An interactive visual comparison demonstrating improved usability, layout hierarchy, and reduced scrolling.</p>
+
+    </header>
+
+    <main class="comparison-container">
+        <!-- LEFT SCREEN: Current UI Mobile Mockup -->
+        <section class="device-column">
+            <div class="ui-label current-label">Current UI</div>
+            <div class="phone-frame current-frame">
+                <div class="notch"></div>
+                <div class="phone-screen">
+                    <!-- Dynamic Local File Loader with absolute path and fallback selector -->
+                    <div class="screenshot-container">
+                        <img id="current-ui-screenshot" 
+                             src="assets/media__1784610541785.jpg" 
+                             alt="Current Rapido Ride Tracking UI">
+                        
+                        <!-- Fallback upload UI if the image fails to load automatically -->
+                        <div id="image-fallback" class="fallback-overlay hidden">
+                            <i data-lucide="image-off" class="fallback-icon"></i>
+                            <h3>Screenshot Not Displayed</h3>
+                            <p>For security reasons, your browser may block loading local system images directly.</p>
+                            <label for="screenshot-uploader" class="fallback-btn">
+                                <i data-lucide="upload"></i> Select Screenshot Manually
+                            </label>
+                            <input type="file" id="screenshot-uploader" accept="image/*">
+                            <span class="helper-text">Select "media__1784610541785.jpg" from the assets folder.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="home-button"></div>
+            </div>
+            <div class="critique-card">
+                <h3>Current Design Critique</h3>
+                <ul>
+                    <li><span class="critique-icon minus">&minus;</span> <strong>Cluttered Card Hierarchy:</strong> Key elements like OTP/PIN, Captain details, and actions are nested with high vertical layout heights.</li>
+                    <li><span class="critique-icon minus">&minus;</span> <strong>Messy Actions:</strong> "Message Driver" takes up an entire button span in the driver card, while call and share buttons are scattered.</li>
+                    <li><span class="critique-icon minus">&minus;</span> <strong>Scattered Fare Details:</strong> Fare, distance, and duration are either hidden or require additional steps/scrolling to view during tracking.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- RIGHT SCREEN: Redesigned UI Mobile Mockup -->
+        <section class="device-column">
+            <div class="ui-label proposed-label">Proposed UI</div>
+            <div class="phone-frame proposed-frame">
+                <div class="notch"></div>
+                <div class="phone-screen">
+                    
+                    <!-- Mobile System Status Bar -->
+                    <div class="mobile-status-bar">
+                        <span class="time">5:37</span>
+                        <div class="status-icons">
+                            <i data-lucide="signal" class="bar-icon"></i>
+                            <i data-lucide="wifi" class="bar-icon"></i>
+                            <i data-lucide="battery" class="bar-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Map Section Container -->
+                    <div id="map-container" class="map-view">
+                        <!-- Leaflet Map Mount Point -->
+                        <div id="map"></div>
+                        
+                        <!-- Leaflet map fallback static route if Leaflet fails to load or no internet -->
+                        <div id="map-fallback" class="map-fallback-overlay hidden">
+                            <div class="fallback-map-graphic">
+                                <div class="fallback-pin pickup-pin"></div>
+                                <div class="fallback-pin bike-pin"></div>
+                                <svg class="fallback-path"><path d="M 50 150 Q 150 100 200 250 T 300 180" fill="none" stroke="#2563EB" stroke-width="4" stroke-dasharray="5 5" /></svg>
+                            </div>
+                        </div>
+
+                        <!-- Mock Back Action Button -->
+                        <button class="map-back-btn" aria-label="Back">
+                            <i data-lucide="arrow-left"></i>
+                        </button>
+
+                        <!-- Map Overlay Action Controls -->
+                        <!-- Bottom Left: Pickup View Button (Cropped or Mock) -->
+                        <div class="map-left-overlay">
+                            <button id="btn-pickup-view" class="map-pill-btn tooltip" data-tooltip="View Pickup Location">
+                                <span class="btn-crop-wrapper" id="crop-pickup-view-wrapper">
+                                    <i data-lucide="compass" class="blue-icon"></i>
+                                    <span>Pickup View</span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <!-- Bottom Right: Expandable Floating Action Button (FAB) -->
+                        <div class="map-right-overlay">
+                            <div id="fab-container" class="fab-container">
+                                <!-- Sub-actions, initially hidden -->
+                                <button id="fab-safety" class="fab-btn fab-child fab-safety tooltip" data-tooltip="Safety Center" aria-label="Safety Center">
+                                    <i data-lucide="shield-alert"></i>
+                                </button>
+                                <button id="fab-share" class="fab-btn fab-child fab-share tooltip" data-tooltip="Share Ride" aria-label="Share Ride">
+                                    <i data-lucide="share-2"></i>
+                                </button>
+                                <button id="fab-call" class="fab-btn fab-child fab-call tooltip" data-tooltip="Call Captain" aria-label="Call Captain">
+                                    <i data-lucide="phone"></i>
+                                </button>
+                                <button id="fab-chat" class="fab-btn fab-child fab-chat tooltip" data-tooltip="Chat with Captain" aria-label="Chat with Captain">
+                                    <i data-lucide="message-square"></i>
+                                    <span id="chat-badge" class="badge">1</span>
+                                </button>
+                                <!-- Main FAB to toggle sub-actions -->
+                                <button id="fab-main" class="fab-btn fab-main" aria-label="Open Actions Menu">
+                                    <i data-lucide="plus" class="fab-icon-main"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sliding Interactive Bottom Card -->
+                    <div id="bottom-sheet" class="bottom-sheet">
+                        <div class="drag-handle"></div>
+
+                        <!-- 1. Arrival Status Header -->
+                        <div class="arrival-status-badge">
+                            <div class="badge-accent"></div>
+                            <div class="badge-text-group">
+                                <h2>Pickup in <span class="highlight-green">1 min</span></h2> <!-- ETA is primary -->
+                                <p>Captain is 150 m away &bull; Approaching now</p>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar"></div>
+                            </div>
+                            <div class="status-pin-container">
+                                <span class="status-pin-label">PIN</span>
+                                <span class="status-pin-value">9472</span>
+                            </div>
+                        </div>
+
+                        <!-- 2. Highlighted Ride Fare Card (REDESIGNED) -->
+                        <div class="ride-fare-container">
+                            <div class="fare-main-row">
+                                <div class="fare-label">Ride Fare</div>
+                                <div class="fare-value">₹148</div>
+                            </div>
+                            <div class="payment-method-row">
+                                <i data-lucide="banknote" class="cash-icon"></i>
+                                <span>Cash Payment</span>
+                            </div>
+                            <div class="fare-metrics-grid">
+                                <div class="metric-item">
+                                    <span class="metric-label">Estimated Distance</span>
+                                    <span class="metric-val">4.8 km</span>
+                                </div>
+                                <div class="metric-divider"></div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Estimated Time</span>
+                                    <span class="metric-val">10 mins</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 4. Compact Driver Card -->
+                        <div class="driver-profile-card">
+                            <div class="profile-layout">
+                                <div class="avatar-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100&h=100" alt="Captain Photo" class="driver-avatar">
+                                    <div class="driver-rating">
+                                        <span>4.8</span>
+                                        <i data-lucide="star" class="star-icon"></i>
+                                    </div>
+                                </div>
+                                <div class="driver-details">
+                                    <div class="driver-title-row">
+                                        <h3 class="driver-name">Gavireddi Dattasai</h3>
+                                        <span class="verified-badge"><i data-lucide="check-circle-2"></i> Verified</span>
+                                    </div>
+                                    <div class="driver-meta-row">
+                                        <span>2,500+ Trips</span> &bull;
+                                        <span>On platform since 2022</span>
+                                    </div>
+                                    <div class="driver-trust-grid">
+                                        <div class="trust-metric">
+                                            <i data-lucide="shield-check"></i>
+                                            <span>98% Completion</span>
+                                        </div>
+                                        <div class="trust-metric">
+                                            <i data-lucide="message-square"></i>
+                                            <span>95% Response Rate</span>
+                                        </div>
+                                        <div class="trust-metric">
+                                            <i data-lucide="battery-full"></i>
+                                            <span>Captain's Phone: 88%</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="vehicle-details-row">
+                                        <span class="vehicle-no">AP40 HP 5236</span>
+                                        <span class="vehicle-model">Suzuki Access 125</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5. Trip details (Addresses & Metadata) -->
+                        <div class="trip-details-section">
+                            <h4 class="section-title">Ride Progress</h4>
+                            <div class="address-timeline">
+                                <div class="timeline-item" data-step="1">
+                                    <div class="timeline-indicator green-indicator"></div>
+                                    <div class="address-info">
+                                        <span class="address-tag">Captain Assigned</span>
+                                        <p class="address-text">Gavireddi is on the way</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item" data-step="2">
+                                    <div class="timeline-indicator blue-indicator"></div>
+                                    <div class="address-info">
+                                        <span class="address-tag">Arriving at Pickup</span>
+                                        <p class="address-text">Vuda Colony, Visakhapatnam</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item" data-step="3">
+                                    <div class="timeline-indicator green-indicator"></div>
+                                    <div class="address-info">
+                                        <span class="address-tag">Destination</span>
+                                        <p class="address-text">Akshaya Kirana & General Stores, MVP Colony</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item" data-step="4">
+                                    <div class="timeline-indicator"></div>
+                                    <div class="address-info">
+                                        <span class="address-tag">Ride Complete</span>
+                                        <p class="address-text">You have arrived at your destination</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="extra-details-grid">
+                                <div class="detail-cell">
+                                    <span class="cell-label">Ride Type</span>
+                                    <span class="cell-value">Bike Ride</span>
+                                </div>
+                                <div class="detail-cell">
+                                    <span class="cell-label">Service Provider</span>
+                                    <span class="cell-value">Rapido Captain</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INTERACTIVE MODAL OVERLAYS (Vanilla JS driven) -->
+                    
+                    <!-- Chat Simulator Drawer -->
+                    <div id="chat-drawer" class="drawer-overlay hidden">
+                        <div class="drawer-header">
+                            <button id="close-chat" class="close-btn"><i data-lucide="x"></i></button>
+                            <div class="drawer-title">
+                                <h3>Gavireddi Dattasai</h3>
+                                <span class="active-status">Online</span>
+                            </div>
+                            <i data-lucide="phone" class="header-call-icon"></i>
+                        </div>
+                        <div class="chat-messages" id="chat-message-list">
+                            <div class="msg bubble-incoming">
+                                <p>I am arriving in 1 minute. Please stand near the water tank.</p>
+                                <span class="timestamp">5:36 PM</span>
+                            </div>
+                        </div>
+                        <div class="quick-replies">
+                            <button class="quick-reply-chip">I'm coming</button>
+                            <button class="quick-reply-chip">Wait 2 mins</button>
+                            <button class="quick-reply-chip">I'm at the gate</button>
+                        </div>
+                        <div class="chat-input-bar">
+                            <input type="text" id="chat-input-field" placeholder="Type a message..." aria-label="Chat message input">
+                            <button id="send-msg-btn" aria-label="Send Message"><i data-lucide="send"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Call Simulator Overlay -->
+                    <div id="call-popup" class="modal-overlay hidden">
+                        <div class="call-card">
+                            <div class="pulse-ring"></div>
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150&h=150" alt="Captain Photo" class="call-avatar">
+                            <h2>Calling Gavireddi...</h2>
+                            <p class="call-status">Calling via Rapido secure line...</p>
+                            <div class="call-actions">
+                                <button id="end-call-btn" class="end-call-btn"><i data-lucide="phone-off"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Safety Options Modal -->
+                    <div id="safety-modal" class="modal-overlay hidden">
+                        <div class="bottom-modal-card">
+                            <div class="modal-drag-handle"></div>
+                            <div class="modal-header">
+                                <i data-lucide="shield-alert" class="modal-title-icon red"></i>
+                                <h3>Safety Control Center</h3>
+                                <button id="close-safety" class="close-btn"><i data-lucide="x"></i></button>
+                            </div>
+                            <p class="modal-description">Choose an action below for safety assistance during your ride.</p>
+                            <div class="safety-options-list">
+                                <button class="safety-opt-btn emergency">
+                                    <i data-lucide="alert-triangle"></i>
+                                    <div class="opt-text">
+                                        <span class="opt-title">SOS Emergency</span>
+                                        <span class="opt-sub">Alert local emergency services and Rapido support</span>
+                                    </div>
+                                </button>
+                                <button class="safety-opt-btn share-live">
+                                    <i data-lucide="map-pin"></i>
+                                    <div class="opt-text">
+                                        <span class="opt-title">Share Live Location</span>
+                                        <span class="opt-sub">Let family members track your route in real time</span>
+                                    </div>
+                                </button>
+                                <button class="safety-opt-btn">
+                                    <i data-lucide="user-check"></i>
+                                    <div class="opt-text">
+                                        <span class="opt-title">Driver Verification</span>
+                                        <span class="opt-sub">Confirm driver and vehicle details</span>
+                                    </div>
+                                </button>
+                                <button class="safety-opt-btn">
+                                    <i data-lucide="moon"></i>
+                                    <div class="opt-text">
+                                        <span class="opt-title">Late Night Protection</span>
+                                        <span class="opt-sub">Enhanced monitoring for rides after 10 PM</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Success Toast Notification -->
+                    <div id="share-toast" class="toast hidden">
+                        <i data-lucide="check-circle"></i>
+                        <span>Tracking link copied to clipboard!</span>
+                    </div>
+
+                </div>
+                <div class="home-button"></div>
+            </div>
+            <div class="critique-card">
+                <h3>Redesign Improvements</h3>
+                <ul>
+                    <li><span class="critique-icon plus">&plus;</span> <strong>Optimal Driver Actions:</strong> Removed cluttered text message buttons. Placed <strong>Chat & Call</strong> as highly reachable circular floating icons.</li>
+                    <li><span class="critique-icon plus">&plus;</span> <strong>Structured Ride Fare:</strong> Prominent display of <strong>₹148</strong>, cash payment indicator, and distance/duration statistics at a glance.</li>
+                    <li><span class="critique-icon plus">&plus;</span> <strong>Hierarchical Layout:</strong> Streamlined driver and PIN cards, moving secondary trip information address details below to minimize scroll depth.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="presentation-footer">
+        <p>&copy; 2026 Rapido Redesign Prototype. Developed for modern usability and interactive design analysis.</p>
+    </footer>
+
+    <!-- Leaflet.js Mapping Library (loaded dynamically via JS if CDN is active) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Custom Application Logic JS -->
+    <script src="app.js"></script>
+</body>
+</html>
